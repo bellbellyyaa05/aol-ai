@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MasakHemat AI — Rekomendasi Resep Sesuai Budget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF7F2;
+      --surface: #FFFFFF;
+      --surface-soft: #F4EFE6;
+      --border: #E8DFD3;
+      --text: #1F2421;
+      --muted: #666D68;
+      --accent: #D95D39;
+      --accent-hover: #C04B2A;
+      --accent-soft: #FDEEE9;
+      --green: #2E7D5B;
+      --green-soft: #E8F5EE;
+      --amber: #B96B16;
+      --amber-soft: #FDF3E3;
+      --radius: 16px;
+      --shadow: 0 6px 24px rgba(31, 36, 33, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(217, 93, 57, 0.25);
+    }
+
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 12.5px; color: var(--muted); }
+
+    .badge-live {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-live.ready {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .badge-live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-title { font-size: 15px; font-weight: 700; }
+
+    .budget-input-wrap {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--bg);
+      transition: border-color 0.2s;
+    }
+
+    .budget-input-wrap:focus-within { border-color: var(--accent); background: #fff; }
+    .budget-prefix { font-weight: 700; color: var(--muted); margin-right: 8px; }
+
+    .budget-input {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+    }
+
+    .budget-slider { width: 100%; margin: 14px 0 10px; accent-color: var(--accent); cursor: pointer; }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .preset-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover, .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .main-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+
+    .main-card {
+      font-family: inherit;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 12px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s;
+      color: var(--text);
+    }
+
+    .main-card:hover { border-color: #d6b8a8; transform: translateY(-1px); }
+    .main-card.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 3px 10px rgba(217, 93, 57, 0.14);
+    }
+    .main-card svg { width: 24px; height: 24px; }
+    .main-card span { font-size: 12px; font-weight: 700; }
+
+    .pantry-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+    .text-link-btn { font-family: inherit; font-size: 12px; font-weight: 600; background: none; border: none; color: var(--accent); cursor: pointer; padding: 2px 4px; }
+    .text-link-btn.muted { color: var(--muted); }
+    .text-link-btn:hover { text-decoration: underline; }
+
+    .cat-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .cat-tab {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .cat-tab.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .checkbox-grid { display: flex; flex-wrap: wrap; gap: 7px; max-height: 175px; overflow-y: auto; padding: 2px 2px 6px; }
+
+    .chk-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-chip input { accent-color: var(--green); width: 14px; height: 14px; cursor: pointer; }
+    .chk-chip.checked { background: var(--green-soft); border-color: var(--green); color: var(--green); font-weight: 600; }
+
+    .custom-input-row { display: flex; gap: 8px; margin-top: 12px; }
+    .custom-input {
+      flex: 1;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      outline: none;
+    }
+    .custom-input:focus { border-color: var(--accent); background: #fff; }
+
+    .add-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .add-btn:hover { background: var(--text); color: #fff; border-color: var(--text); }
+
+    .selected-tray { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px dashed var(--border); }
+    .selected-tray-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .selected-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .sel-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .sel-tag.custom { background: var(--accent-soft); color: var(--accent); }
+    .sel-tag button { border: none; background: none; color: inherit; font-weight: 800; cursor: pointer; font-size: 13px; line-height: 1; }
+
+    .cta-btn {
+      font-family: inherit;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(217, 93, 57, 0.28);
+      transition: all 0.18s;
+    }
+    .cta-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .cta-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+    .results-section { display: flex; flex-direction: column; gap: 18px; }
+
+    .summary-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .summary-title { font-size: 16px; font-weight: 800; }
+    .summary-sub { font-size: 13px; color: var(--muted); }
+    .summary-pill { font-size: 12.5px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+
+    .notice-bar {
+      display: none;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid #f2d3a6;
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .notice-bar.show { display: block; }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 680px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .main-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .recipe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .recipe-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(31, 36, 33, 0.09); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .match-badge { font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green); }
+    .budget-badge { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; }
+    .budget-badge.ok { background: var(--green-soft); color: var(--green); }
+    .budget-badge.warn { background: var(--amber-soft); color: var(--amber); }
+
+    .recipe-title { font-size: 16.5px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em; }
+
+    .cost-box { background: var(--bg); border-radius: 12px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cost-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .cost-main { font-size: 17px; font-weight: 800; color: var(--accent); }
+    .cost-total { text-align: right; font-size: 12px; color: var(--muted); }
+
+    .ing-block-label { font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; }
+    .ing-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .ing-chip { font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 8px; }
+    .ing-chip.have { background: var(--green-soft); color: var(--green); }
+    .ing-chip.buy { background: var(--amber-soft); color: var(--amber); }
+
+    .card-footer { margin-top: auto; padding-top: 8px; border-top: 1px solid var(--surface-soft); display: flex; justify-content: space-between; align-items: center; }
+    .loves-meta { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .detail-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .detail-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 22, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+    .close-modal { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); font-size: 18px; cursor: pointer; flex-shrink: 0; }
+    .modal h3 { font-size: 14px; font-weight: 800; margin: 18px 0 8px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+    .modal ul, .modal ol { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">M</div>
+        <div>
+          <h1>MasakHemat AI</h1>
+          <p>Rekomendasi resep masakan rumahan sesuai budget &amp; stok dapur</p>
+        </div>
+      </div>
+      <span id="statusBadge" class="badge-live">Memuat model AI...</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div>
+        <div class="step-header">
+          <div class="step-num">1</div>
+          <div class="step-title">Masukkan Budget Belanja</div>
+        </div>
+        <div class="budget-input-wrap">
+          <span class="budget-prefix">Rp</span>
+          <input id="budgetInput" class="budget-input" type="number" min="3000" max="200000" step="1000" value="15000" />
+        </div>
+        <input id="budgetSlider" class="budget-slider" type="range" min="5000" max="75000" step="1000" value="15000" />
+        <div class="preset-row">
+          <button class="preset-btn" data-val="10000">Rp 10rb</button>
+          <button class="preset-btn active" data-val="15000">Rp 15rb</button>
+          <button class="preset-btn" data-val="25000">Rp 25rb</button>
+          <button class="preset-btn" data-val="35000">Rp 35rb</button>
+          <button class="preset-btn" data-val="50000">Rp 50rb</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="step-header">
+          <div class="step-num">2</div>
+          <div class="step-title">Pilih Bahan Utama</div>
+        </div>
+        <div class="main-grid" id="mainGrid">
+          <button class="main-card" data-cat="ayam">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15.5 4.5a4.5 4.5 0 0 1 4 7.3L14 17.3a3 3 0 0 1-4.2 0l-1.1-1.1a3 3 0 0 1 0-4.2l5.5-5.5a4.5 4.5 0 0 1 1.3-2Z"/><path d="M8.7 16.2 5.5 19.4a1.5 1.5 0 1 1-2.1-2.1l3.2-3.2"/></svg>
+            <span>Ayam</span>
+          </button>
+          <button class="main-card" data-cat="tahu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M4 11h16M12 5v14"/></svg>
+            <span>Tahu</span>
+          </button>
+          <button class="main-card active" data-cat="tempe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="16" cy="10" r="1"/><circle cx="15" cy="14" r="1"/><circle cx="8" cy="14" r="1"/></svg>
+            <span>Tempe</span>
+          </button>
+          <button class="main-card" data-cat="sayur">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            <span>Sayur</span>
+          </button>
+          <button class="main-card" data-cat="telur">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3C8.5 3 6 9 6 14a6 6 0 0 0 12 0c0-5-2.5-11-6-11Z"/><circle cx="12" cy="14" r="2.2"/></svg>
+            <span>Telur</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="step-header">
+          <div class="step-num">3</div>
+          <div class="step-title">Bahan yang Tersedia di Rumah</div>
+        </div>
+        <div class="pantry-actions">
+          <button class="text-link-btn" id="btnBasicPantry">+ Pilih Bumbu Dapur Standar</button>
+          <button class="text-link-btn muted" id="btnClearPantry">Reset</button>
+        </div>
+        <div class="cat-tabs" id="catTabs"></div>
+        <div class="checkbox-grid" id="checkboxGrid"></div>
+
+        <div class="custom-input-row">
+          <input id="customInput" class="custom-input" type="text" placeholder="Ketik bahan lain (mis: kemangi, petai, keju)..." />
+          <button id="btnAddCustom" class="add-btn">+ Tambah</button>
+        </div>
+
+        <div class="selected-tray">
+          <div class="selected-tray-label">
+            <span>Bahan dipilih</span>
+            <span id="selectedCount">0 bahan</span>
+          </div>
+          <div class="selected-tags" id="selectedTags"></div>
+        </div>
+      </div>
+
+      <button id="btnSearch" class="cta-btn" disabled>Memuat Model AI...</button>
+    </section>
+
+    <section class="results-section">
+      <div class="summary-bar">
+        <div>
+          <div class="summary-title" id="summaryTitle">Rekomendasi Resep Tempe</div>
+          <div class="summary-sub" id="summarySub">Memuat model Hybrid BM25 + TF-IDF + SVD + LightGBM...</div>
+        </div>
+        <span class="summary-pill" id="resultCountPill">Memuat...</span>
+      </div>
+
+      <div id="noticeBar" class="notice-bar"></div>
+      <div class="cards-grid" id="cardsGrid"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle" style="font-size:20px; font-weight:800; line-height:1.3;"></h2>
+          <p id="modalMeta" style="font-size:13px; color:var(--muted); margin-top:4px;"></p>
+        </div>
+        <button class="close-modal" id="closeModal">&times;</button>
+      </div>
+      <h3>Daftar Bahan</h3>
+      <ul id="modalIngredients"></ul>
+      <h3>Langkah Memasak</h3>
+      <ol id="modalSteps"></ol>
+    </div>
+  </div>
+
+  <script>
+    let MODEL = null;
+    let SVD_DOC = null;
+    let SVD_COMP = null;
+    let CAT_INDICES = {};
+    let RECIPE_SETS = [];
+    let SMALL_PANTRY = new Set();
+    let UNIT_SET = new Set();
+    let PREP_SET = new Set();
+    let SYNONYM_REGEX = [];
+    let PANTRY_OPTIONS = {};
+
+    const state = {
+      budget: 15000,
+      bahanUtama: "tempe",
+      activeTab: "",
+      selectedPantry: new Set(["bawang merah", "bawang putih", "cabai rawit", "kecap manis", "garam", "minyak goreng"]),
+      customItems: new Set(),
+    };
+
+    const rupiah = (n) => "Rp " + Number(n).toLocaleString("id-ID");
+
+    async function fetchGzipArrayBuffer(url) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} saat memuat ${url}`);
+      const raw = await resp.arrayBuffer();
+      const head = new Uint8Array(raw, 0, 2);
+      if (head[0] === 0x1f && head[1] === 0x8b) {
+        const ds = new DecompressionStream("gzip");
+        const stream = new Blob([raw]).stream().pipeThrough(ds);
+        return await new Response(stream).arrayBuffer();
+      }
+      return raw;
+    }
+
+    function escapeRegex(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function normalizeSingleIngredient(raw) {
+      let s = String(raw || "").toLowerCase().trim();
+      s = s.replace(/\([^)]*\)/g, " ");
+      s = s.replace(/[0-9½¼¾⅓.,/:;\-+*!"'#@&%=\[\]{}|\\<>?~`]+/g, " ");
+      s = s.replace(/\s+/g, " ").trim();
+      if (!s) return "";
+
+      for (const [canon, regs] of SYNONYM_REGEX) {
+        for (const re of regs) {
+          if (re.test(s)) return canon;
+        }
+      }
+      const tokens = s.split(" ").filter((t) => t.length > 1 && !UNIT_SET.has(t) && !PREP_SET.has(t));
+      return tokens.slice(0, 3).join(" ").trim();
+    }
+
+    function normalizeUserIngredients(rawList) {
+      const out = [];
+      const seen = new Set();
+      for (const item of rawList) {
+        for (const sub of String(item).split(/[,;\n]+/)) {
+          const canon = normalizeSingleIngredient(sub);
+          if (canon && canon !== "air" && !seen.has(canon)) {
+            seen.add(canon);
+            out.push(canon);
+          }
+        }
+      }
+      return out;
+    }
+
+    function evalTree(node, feats) {
+      let cur = node;
+      while (cur.leaf_value === undefined) {
+        cur = feats[cur.split_feature] <= cur.threshold ? cur.left_child : cur.right_child;
+      }
+      return cur.leaf_value;
+    }
+
+    function runRecommend(budget, bahanUtama, pantryList, topK = 8, candidatePool = 150) {
+      const cat = bahanUtama === "tampe" ? "tempe" : bahanUtama;
+      const nDocs = MODEL.recipes.length;
+      const cleanPantry = normalizeUserIngredients(pantryList);
+      const pantrySet = new Set(cleanPantry);
+
+      const queryTerms = [...cleanPantry];
+      if (cat !== "sayur" && !pantrySet.has(cat)) queryTerms.push(cat);
+      if (!queryTerms.length) queryTerms.push(cat);
+      const qText = queryTerms.join(" ");
+
+      // 1. BM25 scores
+      const bm25Scores = new Float32Array(nDocs);
+      const k1 = MODEL.bm25_k1, b = MODEL.bm25_b, avgdl = MODEL.bm25_avgdl;
+      const docLen = MODEL.bm25_doc_len;
+      for (const tok of qText.split(" ")) {
+        const idf = MODEL.bm25_idf[tok];
+        const postings = MODEL.bm25_inv[tok];
+        if (idf === undefined || !postings) continue;
+        for (let i = 0; i < postings.length; i++) {
+          const docId = postings[i][0];
+          const tf = postings[i][1];
+          const denom = tf + k1 * (1 - b + (b * docLen[docId]) / avgdl);
+          bm25Scores[docId] += idf * ((tf * (k1 + 1)) / denom);
+        }
+      }
+
+      // 2. TF-IDF cosine + SVD query projection
+      const rawToks = qText.toLowerCase().match(/[a-z0-9_]{2,}/g) || [];
+      const terms = [...rawToks];
+      for (let i = 0; i < rawToks.length - 1; i++) terms.push(rawToks[i] + " " + rawToks[i + 1]);
+
+      const counts = new Map();
+      for (const t of terms) {
+        if (MODEL.tfidf_idf[t] !== undefined) counts.set(t, (counts.get(t) || 0) + 1);
+      }
+
+      const tfidfScores = new Float32Array(nDocs);
+      const svdScores = new Float32Array(nDocs);
+      const nComp = MODEL.svd_meta.n_comp;
+      const nVocab = MODEL.svd_meta.n_vocab;
+
+      if (counts.size > 0) {
+        const qWeights = [];
+        let normSq = 0;
+        for (const [term, c] of counts.entries()) {
+          const w = (1 + Math.log(c)) * MODEL.tfidf_idf[term];
+          qWeights.push([term, MODEL.tfidf_vocab[term], w]);
+          normSq += w * w;
+        }
+        const qNorm = Math.sqrt(normSq) || 1;
+        const qSvd = new Float32Array(nComp);
+        const compScale = MODEL.svd_meta.comp_scale;
+
+        for (const [term, colIdx, rawW] of qWeights) {
+          const qw = rawW / qNorm;
+          const post = MODEL.tfidf_inv[term];
+          if (post) {
+            const rows = post[0], vals = post[1];
+            for (let i = 0; i < rows.length; i++) {
+              tfidfScores[rows[i]] += vals[i] * qw;
+            }
+          }
+          for (let c = 0; c < nComp; c++) {
+            qSvd[c] += SVD_COMP[c * nVocab + colIdx] * compScale * qw;
+          }
+        }
+
+        let svdNormSq = 0;
+        for (let c = 0; c < nComp; c++) svdNormSq += qSvd[c] * qSvd[c];
+        const svdNorm = Math.sqrt(svdNormSq);
+        if (svdNorm > 0) {
+          for (let c = 0; c < nComp; c++) qSvd[c] /= (svdNorm * 127.0);
+          const pool = CAT_INDICES[cat];
+          for (let p = 0; p < pool.length; p++) {
+            const d = pool[p];
+            const off = d * nComp;
+            let dot = 0;
+            for (let c = 0; c < nComp; c++) dot += SVD_DOC[off + c] * qSvd[c];
+            svdScores[d] = dot;
+          }
+        }
+      }
+
+      // 3. Stage 1: Filter bahan utama + budget
+      const poolIdx = CAT_INDICES[cat];
+      const withinBudget = [];
+      const nearBudget = [];
+      for (let i = 0; i < poolIdx.length; i++) {
+        const idx = poolIdx[i];
+        const r = MODEL.recipes[idx];
+        const cmap = r.cm;
+        let missCost = 0;
+        for (const ing of r.ic) {
+          if (!pantrySet.has(ing)) missCost += cmap[ing] ?? 1500;
+        }
+        const estB = Math.round(missCost / 500) * 500;
+        if (estB <= budget) withinBudget.push(idx);
+        else if (estB <= budget * 1.25 || r.p <= budget * 1.25) nearBudget.push(idx);
+      }
+
+      let eligible = [];
+      let budgetRelaxed = false;
+      if (withinBudget.length >= topK) {
+        eligible = withinBudget;
+      } else if (withinBudget.length > 0) {
+        eligible = withinBudget.concat(nearBudget);
+        budgetRelaxed = true;
+      } else if (nearBudget.length > 0) {
+        eligible = nearBudget;
+        budgetRelaxed = true;
+      } else {
+        eligible = [...poolIdx].sort((a, b) => MODEL.recipes[a].p - MODEL.recipes[b].p).slice(0, candidatePool);
+        budgetRelaxed = true;
+      }
+
+      // Stage 1 Retrieval top candidatePool
+      let candIdx = eligible;
+      if (eligible.length > candidatePool) {
+        let bMax = 0;
+        for (const idx of eligible) if (bm25Scores[idx] > bMax) bMax = bm25Scores[idx];
+        const denomB = bMax + 1e-9;
+        const scored = eligible.map((idx) => {
+          const rSet = RECIPE_SETS[idx];
+          let inter = 0;
+          for (const ing of rSet) if (pantrySet.has(ing)) inter++;
+          const jacc = inter / Math.max(rSet.size + pantrySet.size - inter, 1);
+          const pre = 0.35 * jacc + 0.35 * (bm25Scores[idx] / denomB) + 0.20 * tfidfScores[idx] + 0.10 * svdScores[idx];
+          return [idx, pre];
+        });
+        scored.sort((a, b) => b[1] - a[1]);
+        candIdx = scored.slice(0, candidatePool).map((x) => x[0]);
+      }
+
+      // 4. Stage 2: Feature extraction + 17 LightGBM LambdaRank trees
+      let bm25Max = 0;
+      for (const idx of candIdx) if (bm25Scores[idx] > bm25Max) bm25Max = bm25Scores[idx];
+      if (bm25Max <= 0) bm25Max = 1;
+      const nPantry = Math.max(pantrySet.size, 1);
+      const safeBudget = Math.max(budget, 1000);
+
+      const ranked = candIdx.map((idx) => {
+        const r = MODEL.recipes[idx];
+        const rSet = RECIPE_SETS[idx];
+        const nIng = Math.max(rSet.size, 1);
+        const cmap = r.cm;
+
+        let matched = 0, missing = 0, missingCore = 0, estBRaw = 0;
+        for (const ing of rSet) {
+          if (pantrySet.has(ing)) {
+            matched++;
+          } else {
+            missing++;
+            if (!SMALL_PANTRY.has(ing)) missingCore++;
+            estBRaw += cmap[ing] ?? 1500;
+          }
+        }
+        const unionLen = Math.max(rSet.size + pantrySet.size - matched, 1);
+        const feats = [
+          bm25Scores[idx] / bm25Max,
+          tfidfScores[idx],
+          svdScores[idx],
+          matched / unionLen,
+          matched / nIng,
+          matched / nPantry,
+          missing,
+          missingCore,
+          Math.min(estBRaw / safeBudget, 3.0),
+          Math.min(r.p / safeBudget, 3.0),
+          r.p <= safeBudget ? 1.0 : 0.0,
+          Math.log1p(Math.max(r.lv, 0)),
+          nIng,
+        ];
+
+        let score = 0;
+        for (let t = 0; t < MODEL.trees.length; t++) score += evalTree(MODEL.trees[t], feats);
+        const estBelanja = Math.round(estBRaw / 500) * 500;
+        return { idx, score, estBelanja, fits: estBelanja <= budget ? 1 : 0 };
+      });
+
+      ranked.sort((a, b) => (b.fits - a.fits) || (b.score - a.score));
+
+      const results = [];
+      const seenTitles = new Set();
+      for (const item of ranked) {
+        const r = MODEL.recipes[item.idx];
+        const tkey = r.t.trim().toLowerCase();
+        if (seenTitles.has(tkey)) continue;
+        seenTitles.add(tkey);
+
+        const owned = r.ic.filter((i) => pantrySet.has(i));
+        const missing = r.ic.filter((i) => !pantrySet.has(i)).map((m) => ({ name: m, estimasi_harga: r.cm[m] ?? 1500 }));
+        const matchPct = Math.round((owned.length / Math.max(r.ic.length, 1)) * 100);
+
+        results.push({
+          recipe_id: r.id,
+          title: r.t,
+          bahan_utama: r.u,
+          estimasi_harga_total: r.p,
+          estimasi_belanja: item.estBelanja,
+          fits_budget: item.fits === 1,
+          match_percent: matchPct,
+          owned_ingredients: owned,
+          missing_ingredients: missing,
+          ingredients_raw: r.ir,
+          steps: r.st,
+          loves: r.lv,
+          score: Number(item.score.toFixed(4)),
+        });
+        if (results.length >= topK) break;
+      }
+
+      return {
+        query: { budget, bahan_utama: cat, pantry_normalized: cleanPantry },
+        total_candidates: eligible.length,
+        budget_relaxed: budgetRelaxed,
+        recommendations: results,
+      };
+    }
+
+    function syncBudget(val) {
+      const v = Math.max(3000, Math.min(200000, Number(val) || 15000));
+      state.budget = v;
+      document.getElementById("budgetInput").value = v;
+      document.getElementById("budgetSlider").value = Math.min(75000, v);
+      document.querySelectorAll(".preset-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.val) === v);
+      });
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("catTabs");
+      tabsEl.innerHTML = "";
+      Object.keys(PANTRY_OPTIONS).forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = "cat-tab" + (state.activeTab === cat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { state.activeTab = cat; renderTabs(); renderCheckboxes(); };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderCheckboxes() {
+      const grid = document.getElementById("checkboxGrid");
+      grid.innerHTML = "";
+      (PANTRY_OPTIONS[state.activeTab] || []).forEach((item) => {
+        const checked = state.selectedPantry.has(item);
+        const label = document.createElement("label");
+        label.className = "chk-chip" + (checked ? " checked" : "");
+        label.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""} /><span>${item}</span>`;
+        label.querySelector("input").onchange = (e) => {
+          if (e.target.checked) state.selectedPantry.add(item);
+          else state.selectedPantry.delete(item);
+          renderCheckboxes();
+          renderSelectedTags();
+        };
+        grid.appendChild(label);
+      });
+    }
+
+    function renderSelectedTags() {
+      const tray = document.getElementById("selectedTags");
+      const all = [...state.selectedPantry];
+      document.getElementById("selectedCount").textContent = `${all.length} bahan`;
+      if (!all.length) {
+        tray.innerHTML = `<span style="font-size:12px; color:var(--muted);">Belum ada bahan dipilih — centang di atas atau ketik sendiri.</span>`;
+        return;
+      }
+      tray.innerHTML = "";
+      all.forEach((item) => {
+        const span = document.createElement("span");
+        span.className = "sel-tag" + (state.customItems.has(item) ? " custom" : "");
+        span.innerHTML = `${item} <button title="Hapus">&times;</button>`;
+        span.querySelector("button").onclick = () => {
+          state.selectedPantry.delete(item);
+          state.customItems.delete(item);
+          renderCheckboxes();
+          renderSelectedTags();
+        };
+        tray.appendChild(span);
+      });
+    }
+
+    function searchNow() {
+      if (!MODEL) return;
+      const data = runRecommend(state.budget, state.bahanUtama, [...state.selectedPantry], 8);
+      renderResults(data);
+    }
+
+    function renderResults(data) {
+      const cat = data.query.bahan_utama;
+      const catLabel = cat.charAt(0).toUpperCase() + cat.slice(1);
+      const recs = data.recommendations || [];
+
+      document.getElementById("summaryTitle").textContent = `Rekomendasi Resep ${catLabel}`;
+      document.getElementById("summarySub").textContent =
+        `Budget ${rupiah(data.query.budget)} · ${data.query.pantry_normalized.length} bahan di rumah · ${data.total_candidates} kandidat sesuai filter`;
+      document.getElementById("resultCountPill").textContent = `Top ${recs.length} resep`;
+
+      const notice = document.getElementById("noticeBar");
+      if (data.budget_relaxed) {
+        notice.textContent = "Budget cukup ketat untuk bahan utama ini — menampilkan opsi paling hemat yang paling mendekati budgetmu.";
+        notice.classList.add("show");
+      } else {
+        notice.classList.remove("show");
+      }
+
+      const grid = document.getElementById("cardsGrid");
+      grid.innerHTML = "";
+
+      recs.forEach((r) => {
+        const card = document.createElement("article");
+        card.className = "recipe-card";
+        card.innerHTML = `
+          <div class="card-top">
+            <span class="match-badge">${r.match_percent}% Cocok</span>
+            <span class="budget-badge ${r.fits_budget ? "ok" : "warn"}">${r.fits_budget ? "Masuk Budget" : "Mendekati Budget"}</span>
+          </div>
+          <h3 class="recipe-title">${r.title}</h3>
+          <div class="cost-box">
+            <div>
+              <div class="cost-label">Sisa Belanja</div>
+              <div class="cost-main">${rupiah(r.estimasi_belanja)}</div>
+            </div>
+            <div class="cost-total">
+              Total resep<br/><strong>${rupiah(r.estimasi_harga_total)}</strong>
+            </div>
+          </div>
+          <div>
+            <div class="ing-block-label">Sudah ada (${r.owned_ingredients.length})</div>
+            <div class="ing-chips">
+              ${r.owned_ingredients.length ? r.owned_ingredients.map((i) => `<span class="ing-chip have">&#10003; ${i}</span>`).join("") : `<span style="font-size:12px;color:var(--muted);">-</span>`}
+            </div>
+          </div>
+          <div>
+            <div class="ing-block-label">Perlu dibeli (${r.missing_ingredients.length})</div>
+            <div class="ing-chips">
+              ${r.missing_ingredients.length ? r.missing_ingredients.slice(0, 6).map((b) => `<span class="ing-chip buy">+ ${b.name} (${rupiah(b.estimasi_harga)})</span>`).join("") + (r.missing_ingredients.length > 6 ? `<span class="ing-chip buy">+${r.missing_ingredients.length - 6} lainnya</span>` : "") : `<span class="ing-chip have">Semua bahan sudah ada!</span>`}
+            </div>
+          </div>
+          <div class="card-footer">
+            <span class="loves-meta">&hearts; ${r.loves} suka</span>
+            <button class="detail-btn">Lihat Cara Masak</button>
+          </div>
+        `;
+        card.querySelector(".detail-btn").onclick = () => openModal(r);
+        grid.appendChild(card);
+      });
+    }
+
+    function openModal(r) {
+      document.getElementById("modalTitle").textContent = r.title;
+      document.getElementById("modalMeta").textContent =
+        `Estimasi sisa belanja ${rupiah(r.estimasi_belanja)} · Total resep ${rupiah(r.estimasi_harga_total)} · ${r.match_percent}% bahan tersedia`;
+      document.getElementById("modalIngredients").innerHTML = r.ingredients_raw.map((x) => `<li>${x}</li>`).join("");
+      document.getElementById("modalSteps").innerHTML = r.steps.map((x) => `<li>${x}</li>`).join("");
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    document.getElementById("budgetInput").oninput = (e) => syncBudget(e.target.value);
+    document.getElementById("budgetSlider").oninput = (e) => syncBudget(e.target.value);
+    document.querySelectorAll(".preset-btn").forEach((b) => {
+      b.onclick = () => { syncBudget(b.dataset.val); searchNow(); };
+    });
+
+    document.querySelectorAll(".main-card").forEach((btn) => {
+      btn.onclick = () => {
+        state.bahanUtama = btn.dataset.cat;
+        document.querySelectorAll(".main-card").forEach((x) => x.classList.toggle("active", x === btn));
+        searchNow();
+      };
+    });
+
+    function addCustomIngredient() {
+      const inp = document.getElementById("customInput");
+      const raw = inp.value.trim().toLowerCase();
+      if (!raw) return;
+      raw.split(",").map((s) => s.trim()).filter(Boolean).forEach((item) => {
+        state.selectedPantry.add(item);
+        const inPreset = Object.values(PANTRY_OPTIONS).some((arr) => arr.includes(item));
+        if (!inPreset) state.customItems.add(item);
+      });
+      inp.value = "";
+      renderCheckboxes();
+      renderSelectedTags();
+    }
+
+    document.getElementById("btnAddCustom").onclick = addCustomIngredient;
+    document.getElementById("customInput").onkeydown = (e) => {
+      if (e.key === "Enter") { e.preventDefault(); addCustomIngredient(); }
+    };
+
+    document.getElementById("btnBasicPantry").onclick = () => {
+      ["bawang merah", "bawang putih", "garam", "gula", "minyak goreng", "merica", "kaldu bubuk", "kecap manis"].forEach((i) => state.selectedPantry.add(i));
+      renderCheckboxes();
+      renderSelectedTags();
+      searchNow();
+    };
+
+    document.getElementById("btnClearPantry").onclick = () => {
+      state.selectedPantry.clear();
+      state.customItems.clear();
+      renderCheckboxes();
+      renderSelectedTags();
+      searchNow();
+    };
+
+    document.getElementById("btnSearch").onclick = searchNow;
+    document.getElementById("closeModal").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
+    document.getElementById("modalBackdrop").onclick = (e) => {
+      if (e.target.id === "modalBackdrop") e.target.classList.remove("open");
+    };
+
+    async function init() {
+      try {
+        const [metaBuf, svdBuf] = await Promise.all([
+          fetchGzipArrayBuffer("./model_data.json.gz"),
+          fetchGzipArrayBuffer("./svd_data.bin.gz"),
+        ]);
+
+        MODEL = JSON.parse(new TextDecoder("utf-8").decode(metaBuf));
+        const svdBytes = new Int8Array(svdBuf);
+        const docSize = MODEL.svd_meta.n_docs * MODEL.svd_meta.n_comp;
+        SVD_DOC = svdBytes.subarray(0, docSize);
+        SVD_COMP = svdBytes.subarray(docSize);
+
+        PANTRY_OPTIONS = MODEL.pantry_options;
+        SMALL_PANTRY = new Set(MODEL.small_pantry);
+        UNIT_SET = new Set(MODEL.units);
+        PREP_SET = new Set(MODEL.prep_words);
+        SYNONYM_REGEX = MODEL.synonym_map.map(([canon, aliases]) => [
+          canon,
+          aliases.map((a) => new RegExp("\\b" + escapeRegex(a) + "\\b")),
+        ]);
+
+        RECIPE_SETS = MODEL.recipes.map((r) => new Set(r.ic));
+        for (const cat of ["ayam", "tahu", "tempe", "sayur", "telur"]) {
+          CAT_INDICES[cat] = [];
+        }
+        MODEL.recipes.forEach((r, idx) => {
+          for (const u of r.u) if (CAT_INDICES[u]) CAT_INDICES[u].push(idx);
+        });
+
+        state.activeTab = Object.keys(PANTRY_OPTIONS)[0];
+        renderTabs();
+        renderCheckboxes();
+        renderSelectedTags();
+
+        const badge = document.getElementById("statusBadge");
+        badge.textContent = `AI Model Aktif (${MODEL.recipes.length.toLocaleString("id-ID")} resep)`;
+        badge.classList.add("ready");
+
+        const btn = document.getElementById("btnSearch");
+        btn.disabled = false;
+        btn.textContent = "Cari Rekomendasi Resep";
+
+        searchNow();
+      } catch (err) {
+        document.getElementById("statusBadge").textContent = "Gagal memuat model";
+        document.getElementById("cardsGrid").innerHTML =
+          `<p style="color:var(--accent); font-weight:600;">Gagal memuat model AI: ${err.message}</p>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
