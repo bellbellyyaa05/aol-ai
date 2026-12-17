@@ -15,7 +15,7 @@ ARRAYS_PATH = os.path.join(BASE_DIR, "models", "vercel_arrays.npz")
 OPTIONS_PATH = os.path.join(BASE_DIR, "data", "pantry_options.json")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-app = FastAPI(title="MasakHemat AI - Rekomendasi Resep")
+app = FastAPI(title="MealMate - Rekomendasi Resep")
 
 recommender = LightRecipeRecommender(META_PATH, ARRAYS_PATH)
 with open(OPTIONS_PATH, encoding="utf-8") as fh:

@@ -1,5 +1,5 @@
 ---
-title: MasakHemat AI
+title: MealMate
 emoji: 🍳
 colorFrom: yellow
 colorTo: red
@@ -7,7 +7,7 @@ sdk: static
 pinned: false
 ---
 
-# MasakHemat AI
+# MealMate
 
 Sistem rekomendasi resep masakan rumahan Indonesia berdasarkan budget belanja, bahan utama (`ayam`, `tahu`, `tempe`, `sayur`, `telur`), dan bahan yang tersedia di rumah.
 

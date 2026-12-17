@@ -1,5 +1,5 @@
 ---
-title: MasakHemat AI
+title: MealMate
 emoji: 🍳
 colorFrom: yellow
 colorTo: red
@@ -7,7 +7,7 @@ sdk: docker
 app_port: 7860
 ---
 
-# MasakHemat AI — Rekomendasi Resep Berbasis Budget & Stok Bahan
+# MealMate — Rekomendasi Resep Berbasis Budget & Stok Bahan
 
 Sistem rekomendasi resep masakan rumahan Indonesia berdasarkan budget belanja, bahan utama (`ayam`, `tahu`, `tempe`, `sayur`, `telur`), dan bahan yang sudah tersedia di rumah.
 
