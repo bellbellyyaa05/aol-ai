@@ -7,16 +7,17 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.recommender import RecipeRecommender
+from src.vercel_recommender import LightRecipeRecommender
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH = os.path.join(BASE_DIR, "models", "recommender_model.joblib")
+META_PATH = os.path.join(BASE_DIR, "models", "vercel_meta.json.gz")
+ARRAYS_PATH = os.path.join(BASE_DIR, "models", "vercel_arrays.npz")
 OPTIONS_PATH = os.path.join(BASE_DIR, "data", "pantry_options.json")
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 app = FastAPI(title="MasakHemat AI - Rekomendasi Resep")
 
-recommender = RecipeRecommender(MODEL_PATH)
+recommender = LightRecipeRecommender(META_PATH, ARRAYS_PATH)
 with open(OPTIONS_PATH, encoding="utf-8") as fh:
     PANTRY_OPTIONS = json.load(fh)
 
@@ -38,7 +39,7 @@ def serve_home():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "total_recipes": int(len(recommender.df))}
+    return {"status": "ok", "total_recipes": recommender.n_docs}
 
 
 @app.get("/api/options")

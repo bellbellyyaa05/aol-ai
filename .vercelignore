@@ -1,0 +1,13 @@
+dataset-resep/
+notebooks/
+mockup/
+data/recipes_clean.csv
+models/recommender_model.joblib
+src/recommender.py
+src/export_vercel_model.py
+Dockerfile
+requirements-notebook.txt
+.venv/
+__pycache__/
+*.pyc
+.git/
