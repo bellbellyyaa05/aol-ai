@@ -11,6 +11,8 @@ COPY models/vercel_meta.json.gz models/vercel_arrays.npz models/
 COPY static/ static/
 COPY app.py .
 
+RUN chmod -R a+rX /app
+
 EXPOSE 7860
 
 CMD ["sh", "-c", "uvicorn app:app --host 0.0.0.0 --port ${PORT:-7860}"]
