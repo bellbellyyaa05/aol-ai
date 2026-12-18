@@ -7,23 +7,23 @@ sdk: docker
 app_port: 7860
 ---
 
-# MealMate — Rekomendasi Resep Berbasis Budget & Stok Bahan
+# MealMate Rekomendasi Resep Berbasis Budget & Stok Bahan
 
 Sistem rekomendasi resep masakan rumahan Indonesia berdasarkan budget belanja, bahan utama (`ayam`, `tahu`, `tempe`, `sayur`, `telur`), dan bahan yang sudah tersedia di rumah.
 
 ## Struktur Folder
 
-- `dataset-resep/` — dataset mentah resep Cookpad Indonesia
-- `notebooks/01_eda_preprocessing.ipynb` — EDA, pembersihan bahan, pelabelan bahan utama, estimasi harga pasar
-- `notebooks/02_modeling_evaluation.ipynb` — perbandingan 5 model rekomendasi & training model terbaik
-- `src/preprocessing.py` — normalisasi nama bahan Indonesia & kalkulasi estimasi harga
-- `src/recommender.py` — kelas inferensi model hybrid penuh
-- `src/vercel_recommender.py` — runtime inferensi ringan (NumPy + stdlib) untuk produksi
-- `data/` — hasil data bersih (`recipes_clean.csv`) & daftar opsi checkbox (`pantry_options.json`)
-- `models/` — artefak model terlatih (`recommender_model.joblib`, `vercel_meta.json.gz`, `vercel_arrays.npz`)
-- `mockup/index.html` — mockup UI interaktif
-- `app.py` & `static/index.html` — aplikasi web FastAPI + frontend
-- `Dockerfile` — konfigurasi deploy Hugging Face Spaces / Docker
+- `dataset-resep/` dataset mentah resep Cookpad Indonesia
+- `notebooks/01_eda_preprocessing.ipynb` EDA, pembersihan bahan, pelabelan bahan utama, estimasi harga pasar
+- `notebooks/02_modeling_evaluation.ipynb` perbandingan 5 model rekomendasi & training model terbaik
+- `src/preprocessing.py` normalisasi nama bahan Indonesia & kalkulasi estimasi harga
+- `src/recommender.py` kelas inferensi model hybrid penuh
+- `src/vercel_recommender.py` runtime inferensi ringan (NumPy + stdlib) untuk produksi
+- `data/` hasil data bersih (`recipes_clean.csv`) & daftar opsi checkbox (`pantry_options.json`)
+- `models/` artefak model terlatih (`recommender_model.joblib`, `vercel_meta.json.gz`, `vercel_arrays.npz`)
+- `mockup/index.html` mockup UI interaktif
+- `app.py` & `static/index.html` aplikasi web FastAPI + frontend
+- `Dockerfile` konfigurasi deploy Hugging Face Spaces / Docker
 
 ## Ringkasan Model
 
